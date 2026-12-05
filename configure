@@ -8896,6 +8896,43 @@ fi
 
       LIBS="$saveLIBS"
       if test "$ac_cv_func__Block_copy" = no; then
+        # NextBSD has the blocks runtime under Apple's name, in
+        # /usr/lib/system, which the linker doesn't search by itself
+        # (nextbsd/nextbsd#817). Use it when it's there.
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for _Block_copy in -lsystem_blocks" >&5
+printf %s "checking for _Block_copy in -lsystem_blocks... " >&6; }
+        saveLIBS="$LIBS"
+        LIBS="-L/usr/lib/system -lsystem_blocks $LIBS"
+        cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.  */
+char _Block_copy ();
+int
+main (void)
+{
+return _Block_copy ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"
+then :
+  gs_cv_lib_system_blocks=yes
+else $as_nop
+  gs_cv_lib_system_blocks=no
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+        LIBS="$saveLIBS"
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $gs_cv_lib_system_blocks" >&5
+printf "%s\n" "$gs_cv_lib_system_blocks" >&6; }
+      fi
+      if test "$ac_cv_func__Block_copy" = no && test "$gs_cv_lib_system_blocks" = yes; then
+        BLOCKS_LIBS="-L/usr/lib/system -lsystem_blocks"
+      elif test "$ac_cv_func__Block_copy" = no; then
         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for _Block_copy in -lBlocksRuntime" >&5
 printf %s "checking for _Block_copy in -lBlocksRuntime... " >&6; }
 if test ${ac_cv_lib_BlocksRuntime__Block_copy+y}

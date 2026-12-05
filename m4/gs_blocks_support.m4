@@ -34,6 +34,20 @@ AC_DEFUN([GS_BLOCKS_SUPPORT],dnl
       AC_CHECK_FUNC([_Block_copy])
       LIBS="$saveLIBS"
       if test "$ac_cv_func__Block_copy" = no; then
+        # NextBSD has the blocks runtime under Apple's name, in
+        # /usr/lib/system, which the linker doesn't search by itself
+        # (nextbsd/nextbsd#817). Use it when it's there.
+        AC_MSG_CHECKING([for _Block_copy in -lsystem_blocks])
+        saveLIBS="$LIBS"
+        LIBS="-L/usr/lib/system -lsystem_blocks $LIBS"
+        AC_LINK_IFELSE([AC_LANG_CALL([], [_Block_copy])],
+          [gs_cv_lib_system_blocks=yes], [gs_cv_lib_system_blocks=no])
+        LIBS="$saveLIBS"
+        AC_MSG_RESULT([$gs_cv_lib_system_blocks])
+      fi
+      if test "$ac_cv_func__Block_copy" = no && test "$gs_cv_lib_system_blocks" = yes; then
+        BLOCKS_LIBS="-L/usr/lib/system -lsystem_blocks"
+      elif test "$ac_cv_func__Block_copy" = no; then
         AC_CHECK_LIB([BlocksRuntime], [_Block_copy])
         if test "$ac_cv_lib_BlocksRuntime__Block_copy" = yes; then
           BLOCKS_LIBS="-lBlocksRuntime"
